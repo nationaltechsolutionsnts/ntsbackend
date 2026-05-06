@@ -32,7 +32,7 @@ public class NtsServiceImpl implements NtsService {
             );
             javaMailSender.send(simpleMailMessage);
         }catch (Exception e){
-            e.printStackTrace();
+            throw new RuntimeException("Mail sending failed", e);
         }
         return ntsEntity;
     }
