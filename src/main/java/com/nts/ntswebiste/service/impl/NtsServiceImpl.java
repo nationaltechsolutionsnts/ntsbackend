@@ -2,53 +2,33 @@ package com.nts.ntswebiste.service.impl;
 
 import com.nts.ntswebiste.dto.NtsEntityDto;
 import com.nts.ntswebiste.service.NtsService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 @Service
 public class NtsServiceImpl implements NtsService {
 
-    @Autowired
-    private JavaMailSender javaMailSender;
 
     @Override
     public NtsEntityDto sendEnquiry(NtsEntityDto ntsEntity) {
 
-        try {
+        String url = "https://script.google.com/macros/s/AKfycbzEOBMijQArrohDTm5PGSwOvNySw6GbFDsrupmbb_CMF-JE4eKotCTh1a0EGF6Ags3mkA/exec";
 
-            System.out.println("MAIL METHOD STARTED");
+        RestTemplate restTemplate = new RestTemplate();
 
-            SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
 
-            simpleMailMessage.setFrom("nationaltechsolutionsnts@gmail.com");
-            simpleMailMessage.setTo("surakshasuraksha95@gmail.com");
-            simpleMailMessage.setSubject("Student is interested");
+        HttpEntity<NtsEntityDto> request =
+                new HttpEntity<>(ntsEntity, headers);
 
-            simpleMailMessage.setText(
-                    "You have received a new enquiry:\n\n" +
-                            "Name: " + ntsEntity.getName() + "\n" +
-                            "Email: " + ntsEntity.getEmail() + "\n" +
-                            "Phone: " + ntsEntity.getPhonenumber() + "\n" +
-                            "Course: " + ntsEntity.getCourse() + "\n" +
-                            "City: " + ntsEntity.getCity()
-            );
+        restTemplate.postForEntity(url, request, String.class);
 
-            System.out.println("BEFORE SENDING MAIL");
+        System.out.println("ENQUIRY SAVED TO GOOGLE SHEET");
 
-            javaMailSender.send(simpleMailMessage);
-
-            System.out.println("MAIL SENT SUCCESSFULLY");
-
-            return ntsEntity;
-
-        } catch (Exception e) {
-
-            System.out.println("MAIL ERROR OCCURRED");
-            e.printStackTrace();
-
-            throw new RuntimeException(e);
-        }
+        return ntsEntity;
     }
 }
