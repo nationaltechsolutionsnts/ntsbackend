@@ -13,15 +13,19 @@ public class NtsServiceImpl implements NtsService {
     @Autowired
     private JavaMailSender javaMailSender;
 
-
-
     @Override
     public NtsEntityDto sendEnquiry(NtsEntityDto ntsEntity) {
+
         try {
 
+            System.out.println("MAIL METHOD STARTED");
+
             SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
+
+            simpleMailMessage.setFrom("nationaltechsolutionsnts@gmail.com");
             simpleMailMessage.setTo("surakshasuraksha95@gmail.com");
             simpleMailMessage.setSubject("Student is interested");
+
             simpleMailMessage.setText(
                     "You have received a new enquiry:\n\n" +
                             "Name: " + ntsEntity.getName() + "\n" +
@@ -30,10 +34,21 @@ public class NtsServiceImpl implements NtsService {
                             "Course: " + ntsEntity.getCourse() + "\n" +
                             "City: " + ntsEntity.getCity()
             );
+
+            System.out.println("BEFORE SENDING MAIL");
+
             javaMailSender.send(simpleMailMessage);
-        }catch (Exception e){
-            throw new RuntimeException("Mail sending failed", e);
+
+            System.out.println("MAIL SENT SUCCESSFULLY");
+
+            return ntsEntity;
+
+        } catch (Exception e) {
+
+            System.out.println("MAIL ERROR OCCURRED");
+            e.printStackTrace();
+
+            throw new RuntimeException(e);
         }
-        return ntsEntity;
     }
 }
